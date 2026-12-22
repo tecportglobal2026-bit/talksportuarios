@@ -63,9 +63,7 @@ export default async function InicioPage({ params }: ParamsIdioma) {
 
   const logos = partners.flatMap((partner) => {
     const src = partner.logoUrl ?? logoLocal(partner.nombre);
-    return src
-      ? [{ id: partner.id, nombre: partner.nombre, web: partner.web, slug: partner.slug, estado: partner.estado, nivel: partner.nivel, src }]
-      : [];
+    return src ? [{ id: partner.id, nombre: partner.nombre, web: partner.web, src }] : [];
   });
 
   return (
@@ -476,8 +474,6 @@ type LogoAliado = {
   id: string;
   nombre: string;
   web: string | null;
-  slug: string | null;
-  estado: string;
   src: string;
 };
 
@@ -566,7 +562,7 @@ function FilaAliados({ logos, idioma }: { logos: LogoAliado[]; idioma: Idioma })
         <ul>
           {logos.map((partner) => (
             <li key={partner.id}>
-              <PiezaLogo partner={partner} idioma={idioma} />
+              <PiezaLogo partner={partner} />
             </li>
           ))}
         </ul>
@@ -575,13 +571,12 @@ function FilaAliados({ logos, idioma }: { logos: LogoAliado[]; idioma: Idioma })
   );
 }
 
-function PiezaLogo({ partner, idioma }: { partner: LogoAliado; idioma: Idioma }) {
+function PiezaLogo({ partner }: { partner: LogoAliado }) {
   const logo = <img src={partner.src} alt={partner.nombre} width={176} height={56} />;
-  const ficha = partner.estado === "PUBLICADO" && partner.slug ? ruta(idioma, `/aliados/${partner.slug}`) : null;
-  if (ficha) return <Link href={ficha}>{logo}</Link>;
+  // En el inicio el logo abre la web de la marca. La ficha de la alianza sigue en /aliados.
   if (partner.web) {
     return (
-      <a href={partner.web} target="_blank" rel="noopener">
+      <a href={partner.web} target="_blank" rel="noopener noreferrer">
         {logo}
       </a>
     );

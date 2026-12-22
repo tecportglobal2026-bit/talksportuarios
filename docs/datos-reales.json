@@ -15,16 +15,16 @@
     {
       "nombre": "TECPORT",
       "nivel": "PARTNER_FUNDADOR",
-      "web": null,
+      "web": "https://tecportglobal.com/",
       "logoUrl": "/partners/tecport.webp",
-      "nota": "Distribuidor regional de equipos portuarios (reach stackers, etc.) con operaciones en Perú, Chile y Brasil. Completar web oficial."
+      "nota": "Distribuidor regional de equipos portuarios (reach stackers, etc.) con operaciones en Perú, Chile y Brasil."
     },
     {
       "nombre": "COEX PUCP",
       "nivel": "ALIADO",
-      "web": null,
+      "web": "https://participacion-estudiantil.pucp.edu.pe/agrupaciones/coexpucp",
       "logoUrl": "/partners/coex-pucp.webp",
-      "nota": "Aliado del encuentro presencial del 16 de diciembre. Completar web."
+      "nota": "Aliado del encuentro presencial del 16 de diciembre."
     },
     {
       "nombre": "Sarmiento Academia",
