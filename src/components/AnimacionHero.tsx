@@ -30,12 +30,17 @@ export function AnimacionHero() {
 
       // Se fija el estado inicial y recién entonces se quita el ocultamiento por CSS.
       gsap.set(texto, { autoAlpha: 0, x: -56 });
+      const sello = gsap.utils.toArray<HTMLElement>(".hero-sello");
+
       gsap.set(fotos, { autoAlpha: 0, x: 72 });
+      gsap.set(sello, { autoAlpha: 0, y: 12 });
       hero.removeAttribute("data-anim");
 
       const linea = gsap.timeline({ defaults: { ease: "power3.out" } });
       linea.to(texto, { autoAlpha: 1, x: 0, duration: 0.9, stagger: 0.14 }, 0.05);
       linea.to(fotos, { autoAlpha: 1, x: 0, duration: 1, stagger: 0.18 }, 0.15);
+      // El sello del partner aparece al final, cuando las fotos ya están en su sitio.
+      linea.to(sello, { autoAlpha: 1, y: 0, duration: 0.6 }, 0.95);
     }, hero);
 
     return () => {

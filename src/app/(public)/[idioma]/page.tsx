@@ -86,7 +86,8 @@ export default async function InicioPage({ params }: ParamsIdioma) {
              corre, a los 3 s se muestra igual. */
           .hero[data-anim] .hero-texto > *,
           .hero[data-anim] .hero-circulo,
-          .hero[data-anim] .hero-puerto {
+          .hero[data-anim] .hero-puerto,
+          .hero[data-anim] .hero-sello {
             opacity: 0;
             visibility: hidden;
             animation: hero-respaldo 0s 3s forwards;
@@ -218,6 +219,90 @@ export default async function InicioPage({ params }: ParamsIdioma) {
             outline-offset: 3px;
             border-radius: 999px;
           }
+          /* Sello del partner: pastilla de vidrio montada sobre el borde inferior
+             de las fotos, lejos de los botones de Talks. */
+          .hero-lado {
+            position: relative;
+            flex: none;
+          }
+          .hero-sello {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0.4rem;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            width: max-content;
+            margin-inline: auto;
+            padding: 0.5rem 0.9rem 0.5rem 1rem;
+            border-radius: 999px;
+            /* Vidrio esmerilado oscuro: se ve la foto desenfocada detrás, pero el
+               tinte azul garantiza que el texto blanco se lea sobre cualquier
+               parte de la imagen. Logo en blanco (tecport-blanco.webp). */
+            border: 1px solid rgb(255 255 255 / 0.25);
+            background: rgb(13 14 45 / 0.55);
+            -webkit-backdrop-filter: blur(14px) saturate(140%);
+            backdrop-filter: blur(14px) saturate(140%);
+            color: var(--color-claro);
+            font-family: var(--font-montserrat), sans-serif;
+            white-space: nowrap;
+            box-shadow: 0 6px 20px rgb(0 0 0 / 0.25);
+            text-decoration: none;
+            transition: box-shadow 0.25s ease, translate 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
+          }
+          .hero-sello:hover,
+          .hero-sello:focus-visible {
+            translate: 0 -2px;
+            background: rgb(13 14 45 / 0.7);
+            border-color: rgb(255 255 255 / 0.45);
+            box-shadow: 0 10px 26px rgb(0 0 0 / 0.32);
+          }
+          .hero-sello:focus-visible {
+            outline: 2px solid var(--color-claro);
+            outline-offset: 3px;
+          }
+          .hero-sello-etiqueta {
+            font-size: 0.75rem;
+            font-weight: 400;
+            color: rgb(255 255 255 / 0.85);
+          }
+          .hero-sello img {
+            display: block;
+            width: auto;
+            height: 1.15rem;
+          }
+          .hero-sello-accion {
+            padding-left: 0.65rem;
+            border-left: 1px solid rgb(255 255 255 / 0.3);
+            font-size: 0.8125rem;
+            font-weight: 500;
+          }
+          .hero-sello-flecha {
+            flex: none;
+            width: 0.85rem;
+            height: 0.85rem;
+            transition: transform 0.25s ease;
+          }
+          .hero-sello:hover .hero-sello-flecha,
+          .hero-sello:focus-visible .hero-sello-flecha {
+            transform: translate(2px, -2px);
+          }
+          /* En celular las fotos se ocultan: el sello baja bajo el texto. */
+          @media (max-width: 1000px) {
+            .hero-fila { flex-wrap: wrap; row-gap: 0; }
+            .hero-lado { width: 100%; }
+            .hero-sello {
+              position: static;
+              margin: 1.1rem 0 0;
+            }
+          }
+          /* Pantallas angostas: no cabe la frase completa; queda
+             "Partner fundador [logo] ↗" (el aria-label la conserva entera). */
+          @media (max-width: 480px) {
+            .hero-sello-accion { display: none; }
+          }
         `}</style>
         <div className="hero-fila">
         <div className="hero-texto">
@@ -236,16 +321,9 @@ export default async function InicioPage({ params }: ParamsIdioma) {
                 </svg>
               </span>
             </Link>
-            <a href="https://tecportglobal.com/" target="_blank" rel="noopener" className="hero-cta">
-              <span>{t.soluciones}</span>
-              <span className="hero-cta-icono" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                  <path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </span>
-            </a>
           </div>
         </div>
+        <div className="hero-lado">
         <div className="hero-fotos" aria-hidden>
           <div className="hero-circulo">
             <Image
@@ -272,6 +350,23 @@ export default async function InicioPage({ params }: ParamsIdioma) {
               unoptimized={marca.heroUrl.startsWith("http")}
             />
           </div>
+        </div>
+        {/* Sello del partner sobre las fotos, lejos de los botones de Talks para que
+            no parezca un servicio propio. Enlace marcado como sponsored. */}
+        <a
+          href="https://tecportglobal.com/"
+          target="_blank"
+          rel="sponsored noopener"
+          className="hero-sello"
+          aria-label={`${t.partnerFundador}: Tecport. ${t.conoceSoluciones}. ${t.visitarTecport}`}
+        >
+          <span className="hero-sello-etiqueta">{t.partnerFundador}</span>
+          <Image src="/partners/tecport-blanco.webp" alt="" width={831} height={214} />
+          <span className="hero-sello-accion">{t.conoceSoluciones}</span>
+          <svg className="hero-sello-flecha" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <path d="M7 17 17 7M9 7h8v8" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </a>
         </div>
         </div>
       </section>
