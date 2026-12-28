@@ -69,6 +69,19 @@ export async function listarSlugsTalks(): Promise<string[]> {
   return filas.map((f) => f.slug);
 }
 
+/** Slug y última modificación de cada Talk publicado (lastmod del sitemap). */
+export async function listarFechasTalks(): Promise<{ slug: string; actualizado: Date }[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("talks");
+
+  const filas = await prisma.talk.findMany({
+    where: { estado: "PUBLICADO" },
+    select: { slug: true, updatedAt: true },
+  });
+  return filas.map((f) => ({ slug: f.slug, actualizado: f.updatedAt }));
+}
+
 // ─── Panel (sin caché) ───────────────────────────────────
 
 const incluirInvitadosAdmin = {

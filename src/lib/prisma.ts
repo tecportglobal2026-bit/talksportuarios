@@ -1,6 +1,7 @@
 import "server-only";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client";
+import { limpiarTextos } from "@/lib/texto";
 
 // En desarrollo Next.js recarga los módulos en cada cambio; guardamos el cliente
 // en globalThis para no abrir un pool de conexiones nuevo en cada recarga.
@@ -8,10 +9,10 @@ import { PrismaClient } from "@/generated/prisma/client";
 // proceso sigue vivo, hay que cambiarla o reiniciar `npm run dev` para no
 // reutilizar un PrismaClient viejo sin ese modelo.
 const globalParaPrisma = globalThis as unknown as {
-  prismaTalks?: PrismaClient;
+  prismaTalks?: ClienteBD;
   prismaTalksRev?: string;
 };
-const PRISMA_REV = "pool-9";
+const PRISMA_REV = "pool-10-texto";
 
 function crearCliente() {
   // En Vercel/serverless preferir el pooler; en local basta DATABASE_URL.
@@ -24,8 +25,21 @@ function crearCliente() {
   // vez; con una sola, Next en desarrollo las toma por un bloqueo y corta la página.
   const enBuild = process.env.NEXT_PHASE === "phase-production-build";
   const adapter = new PrismaPg({ connectionString, max: enBuild ? 1 : 8 });
-  return new PrismaClient({ adapter });
+  // Las "negritas" de LinkedIn (𝗧𝗮𝗹𝗸𝘀) se cambian por letras normales al guardar y al leer,
+  // en todos los modelos: así lo ya publicado y lo que se publique después sale limpio
+  // en la web, los metadatos, el JSON-LD y el sitemap. Ver lib/texto.ts.
+  return new PrismaClient({ adapter }).$extends({
+    query: {
+      $allModels: {
+        async $allOperations({ args, query }) {
+          return limpiarTextos(await query(limpiarTextos(args)));
+        },
+      },
+    },
+  });
 }
+
+type ClienteBD = ReturnType<typeof crearCliente>;
 
 if (globalParaPrisma.prismaTalks && globalParaPrisma.prismaTalksRev !== PRISMA_REV) {
   void globalParaPrisma.prismaTalks.$disconnect();

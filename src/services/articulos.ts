@@ -102,6 +102,12 @@ export async function listarSlugsArticulos() {
   return todos.map((articulo) => articulo.slug);
 }
 
+/** Slug y última modificación de cada artículo publicado (lastmod del sitemap). */
+export async function listarFechasArticulos() {
+  const todos = await listarArticulosPublicados();
+  return todos.map((articulo) => ({ slug: articulo.slug, actualizado: articulo.updatedAt }));
+}
+
 export async function obtenerArticuloPorSlug(slug: string) {
   "use cache";
   cacheLife("hours");

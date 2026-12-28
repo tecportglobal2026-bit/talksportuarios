@@ -35,6 +35,16 @@ export async function listarSlugsAliados(): Promise<string[]> {
   return filas.flatMap((fila) => (fila.slug ? [fila.slug] : []));
 }
 
+/** Slug y última modificación de cada aliado publicado (lastmod del sitemap). */
+export async function listarFechasAliados(): Promise<{ slug: string; actualizado: Date }[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("partners");
+
+  const filas = await prisma.partner.findMany({ where: publicado, select: { slug: true, updatedAt: true } });
+  return filas.flatMap((fila) => (fila.slug ? [{ slug: fila.slug, actualizado: fila.updatedAt }] : []));
+}
+
 export async function obtenerAliadoPorSlug(slug: string) {
   "use cache";
   cacheLife("hours");

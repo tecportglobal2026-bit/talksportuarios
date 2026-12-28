@@ -119,6 +119,12 @@ export async function listarSlugsNoticias() {
   return todas.map((n) => n.slug);
 }
 
+/** Slug y última modificación de cada nota publicada (lastmod del sitemap). */
+export async function listarFechasNoticias() {
+  const todas = await listarNoticiasPublicadas();
+  return todas.map((n) => ({ slug: n.slug, actualizado: n.updatedAt }));
+}
+
 export async function obtenerNoticiaPorSlug(slug: string) {
   "use cache";
   cacheLife("hours");

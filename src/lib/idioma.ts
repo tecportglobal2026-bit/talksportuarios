@@ -2,6 +2,10 @@ export const IDIOMAS = ["es", "en"] as const;
 
 export type Idioma = (typeof IDIOMAS)[number];
 
+export function esIdioma(valor: string): valor is Idioma {
+  return (IDIOMAS as readonly string[]).includes(valor);
+}
+
 export function idiomaDe(valor: string | undefined | null): Idioma {
   return valor === "en" ? "en" : "es";
 }

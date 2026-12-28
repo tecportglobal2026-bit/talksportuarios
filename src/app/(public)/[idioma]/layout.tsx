@@ -3,7 +3,8 @@ import { Header } from "@/components/Header";
 import { JsonLd } from "@/components/JsonLd";
 import { WhatsAppFlotante } from "@/components/WhatsAppFlotante";
 import { ui } from "@/i18n/interfaz";
-import { idiomaDe, type ParamsIdioma } from "@/lib/idioma";
+import { notFound } from "next/navigation";
+import { esIdioma, idiomaDe, type ParamsIdioma } from "@/lib/idioma";
 import { SITIO } from "@/lib/sitio";
 import { obtenerContacto, obtenerMarca } from "@/services/configuracion";
 
@@ -16,7 +17,11 @@ export function generateStaticParams() {
 export const instant = false;
 
 export default async function LayoutIdioma({ children, params }: ParamsIdioma & { children: React.ReactNode }) {
-  const idioma = idiomaDe((await params).idioma);
+  const valor = (await params).idioma;
+  // proxy.ts deja pasar sin prefijo las rutas con punto (/llms.txt, /wp-login.php...) y
+  // aquí llegaban como idioma: se mostraba el inicio con 200. Solo existen es y en.
+  if (!esIdioma(valor)) notFound();
+  const idioma = idiomaDe(valor);
   const t = ui(idioma);
   const [marca, contacto] = await Promise.all([obtenerMarca(), obtenerContacto()]);
   const lang = idioma === "en" ? "en" : "es-PE";
