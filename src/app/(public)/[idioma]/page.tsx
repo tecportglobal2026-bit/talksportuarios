@@ -152,19 +152,6 @@ export default async function InicioPage({ params }: ParamsIdioma) {
             .hero-texto > p { margin-top: 0.65rem; }
             .hero .hero-acciones { margin-top: 0.9rem; gap: 0.65rem; }
           }
-          .hero-enlace {
-            color: var(--color-claro);
-            font-family: var(--font-roboto), sans-serif;
-            font-size: 14px;
-            font-weight: 500;
-            line-height: 1.25;
-            text-decoration: none;
-          }
-          .hero-enlace:hover { text-decoration: underline; }
-          .hero-enlace:focus-visible {
-            outline: 2px solid var(--color-claro);
-            outline-offset: 3px;
-          }
           .hero h1 {
             max-width: 36rem;
             font-family: var(--font-montserrat), sans-serif;
@@ -187,9 +174,6 @@ export default async function InicioPage({ params }: ParamsIdioma) {
             font-size: 0.875rem;
             line-height: 1.45;
             max-width: 46ch;
-          }
-          @media (min-width: 640px) {
-            .hero-enlace { font-size: 15px; }
           }
           .hero-cta {
             display: inline-flex;
@@ -252,8 +236,13 @@ export default async function InicioPage({ params }: ParamsIdioma) {
                 </svg>
               </span>
             </Link>
-            <a href="https://tecportglobal.com/" target="_blank" rel="noopener" className="hero-enlace">
-              {t.soluciones}
+            <a href="https://tecportglobal.com/" target="_blank" rel="noopener" className="hero-cta">
+              <span>{t.soluciones}</span>
+              <span className="hero-cta-icono" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
             </a>
           </div>
         </div>
