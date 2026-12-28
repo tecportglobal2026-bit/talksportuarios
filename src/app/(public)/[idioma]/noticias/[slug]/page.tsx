@@ -8,6 +8,7 @@ import { RegistrarVisitaNoticia } from "@/components/RegistrarVisitaNoticia";
 import { ui } from "@/i18n/interfaz";
 import { formatearFecha } from "@/lib/formato";
 import { idiomaDe, ruta, type ParamsIdiomaSlug } from "@/lib/idioma";
+import { autorOrganizacion, editorSitio, migas } from "@/lib/jsonld";
 import { metas } from "@/lib/metas";
 import { SITIO } from "@/lib/sitio";
 import { medidasDeUrls } from "@/services/imagenes";
@@ -156,8 +157,8 @@ export default async function PaginaNoticia({ params }: ParamsIdiomaSlug) {
     description: resumen,
     inLanguage: idioma === "en" ? "en" : "es-PE",
     mainEntityOfPage: url,
-    author: { "@type": "Organization", name: noticia.autor, url: SITIO.url },
-    publisher: { "@type": "Organization", name: SITIO.nombre, url: SITIO.url },
+    author: autorOrganizacion(noticia.autor),
+    publisher: editorSitio(),
     image: fotos.map((img) => absoluta(img.url)),
   };
 
@@ -265,6 +266,13 @@ export default async function PaginaNoticia({ params }: ParamsIdiomaSlug) {
         }
       `}</style>
       <JsonLd datos={jsonLd} />
+      <JsonLd
+        datos={migas(idioma, [
+          { nombre: t.inicio, path: "/" },
+          { nombre: t.noticias, path: "/noticias" },
+          { nombre: titulo, path: `/noticias/${noticia.slug}` },
+        ])}
+      />
       <nav className="nota-miga" aria-label={t.miga}>
         <ol>
           <li>

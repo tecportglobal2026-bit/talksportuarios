@@ -4,7 +4,8 @@ import { prisma } from "@/lib/prisma";
 // Caché: cacheTag('partners') y cacheTag('aliado:<slug>').
 // Al guardar un partner desde el panel, la action llama updateTag('partners').
 
-const publicado = { activo: true, estado: "PUBLICADO" as const, nivel: "ALIADO" as const, slug: { not: null } };
+/** Filtro de aliado con ficha pública (/aliados/<slug>). También lo usa services/buscadores.ts. */
+export const publicado = { activo: true, estado: "PUBLICADO" as const, nivel: "ALIADO" as const, slug: { not: null } };
 
 export async function listarAliadosPublicados() {
   "use cache";

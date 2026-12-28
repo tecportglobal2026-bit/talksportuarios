@@ -241,10 +241,9 @@ export async function eliminarNoticia(id: string): Promise<Resultado<{ id: strin
 /** Suma una visita a una nota publicada. El listado y un slug desconocido no cambian nada. */
 export async function registrarVisitaNoticia(slug: string): Promise<void> {
   if (!slugValido(slug) || slug === "sin-noticias") return;
-  await prisma.noticia.updateMany({
-    where: { slug, estado: "PUBLICADO" },
-    data: { visitas: { increment: 1 } },
-  });
+  // SQL directo a propósito: con prisma.noticia.updateMany, Prisma también cambia updatedAt
+  // y cada visita parecería una edición (dateModified, lastmod del sitemap, IndexNow).
+  await prisma.$executeRaw`UPDATE "Noticia" SET "visitas" = "visitas" + 1 WHERE "slug" = ${slug} AND "estado" = 'PUBLICADO'`;
 }
 
 export type NoticiaVisitas = {

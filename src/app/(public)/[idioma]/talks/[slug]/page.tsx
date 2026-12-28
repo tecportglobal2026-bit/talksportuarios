@@ -13,6 +13,7 @@ import {
 } from "@/lib/formato";
 import { ui } from "@/i18n/interfaz";
 import { idiomaDe, ruta, type ParamsIdiomaSlug } from "@/lib/idioma";
+import { editorSitio, migas } from "@/lib/jsonld";
 import { metas } from "@/lib/metas";
 import { SITIO } from "@/lib/sitio";
 import { listarSlugsTalks, obtenerTalkPorSlug } from "@/services/talks";
@@ -80,8 +81,8 @@ export default async function TalkPage({ params }: ParamsIdiomaSlug) {
     contentUrl: `https://www.youtube.com/watch?v=${talk.youtubeId}`,
     url: `${SITIO.url}${ruta(idioma, `/talks/${talk.slug}`)}`,
     inLanguage: idioma === "en" ? "en" : "es-PE",
-    keywords: talk.tags.join(", "),
-    publisher: { "@type": "Organization", name: SITIO.nombre, url: SITIO.url },
+    ...(talk.tags.length > 0 && { keywords: talk.tags.join(", ") }),
+    publisher: editorSitio(),
     ...(talk.invitados.length > 0 && {
       actor: talk.invitados.map((i) => ({ "@type": "Person", name: i.nombre })),
     }),
@@ -91,6 +92,13 @@ export default async function TalkPage({ params }: ParamsIdiomaSlug) {
     <article className="mx-auto max-w-4xl px-4 py-8 sm:py-12">
       <RegistrarVisitaTalk slug={talk.slug} />
       <JsonLd datos={videoObject} />
+      <JsonLd
+        datos={migas(idioma, [
+          { nombre: t.inicio, path: "/" },
+          { nombre: t.talks, path: "/talks" },
+          { nombre: talk.titulo, path: `/talks/${talk.slug}` },
+        ])}
+      />
 
       <nav aria-label={t.ruta} className="mb-6 text-sm">
         <Link

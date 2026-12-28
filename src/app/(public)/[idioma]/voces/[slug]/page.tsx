@@ -7,6 +7,7 @@ import { ui } from "@/i18n/interfaz";
 import { formatearFecha } from "@/lib/formato";
 import { aplicarPartesHtml, esHtml, partesDeHtml, textoPlanoDe } from "@/lib/html-articulo";
 import { idiomaDe, ruta, type ParamsIdiomaSlug } from "@/lib/idioma";
+import { autorOrganizacion, editorSitio, migas } from "@/lib/jsonld";
 import { sanitizarHtmlArticulo } from "@/lib/sanitizar-articulo";
 import { metas } from "@/lib/metas";
 import { SITIO } from "@/lib/sitio";
@@ -256,10 +257,17 @@ export default async function PaginaArticulo({ params }: ParamsIdiomaSlug) {
           description: extractoDe(articulo),
           inLanguage: idioma === "en" ? "en" : "es-PE",
           mainEntityOfPage: url,
-          author: { "@type": "Organization", name: articulo.autor, url: SITIO.url },
-          publisher: { "@type": "Organization", name: SITIO.nombre, url: SITIO.url },
+          author: autorOrganizacion(articulo.autor),
+          publisher: editorSitio(),
           image: portada ? [`${SITIO.url}${portada}`] : undefined,
         }}
+      />
+      <JsonLd
+        datos={migas(idioma, [
+          { nombre: t.inicio, path: "/" },
+          { nombre: t.voces, path: "/voces" },
+          { nombre: titulo, path: `/voces/${articulo.slug}` },
+        ])}
       />
       <div className="voz-fila">
       <div className="voz-principal">

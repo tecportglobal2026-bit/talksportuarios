@@ -22,6 +22,14 @@ export const SECCIONES_CONFIGURACION = [
     descripcion: "Los enlaces del menú, el pie y el botón verde, y el número que se muestra en Contacto.",
   },
   {
+    id: "buscadores",
+    href: "/admin/configuracion/buscadores",
+    texto: "Buscadores",
+    descripcionCorta: "Aviso automático a Bing",
+    descripcion:
+      "Cada vez que publicas, editas o quitas algo, la web avisa sola a Bing (y por él a otros buscadores) qué direcciones cambiaron. No tienes que hacer nada; aquí ves el resultado de cada aviso. Google lo descubre por su cuenta con el sitemap.",
+  },
+  {
     id: "acceso",
     href: "/admin/configuracion/acceso",
     texto: "Acceso",

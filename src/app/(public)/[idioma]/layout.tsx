@@ -5,6 +5,7 @@ import { WhatsAppFlotante } from "@/components/WhatsAppFlotante";
 import { ui } from "@/i18n/interfaz";
 import { notFound } from "next/navigation";
 import { esIdioma, idiomaDe, type ParamsIdioma } from "@/lib/idioma";
+import { LOGO_SITIO } from "@/lib/jsonld";
 import { SITIO } from "@/lib/sitio";
 import { obtenerContacto, obtenerMarca } from "@/services/configuracion";
 
@@ -32,6 +33,7 @@ export default async function LayoutIdioma({ children, params }: ParamsIdioma & 
     name: SITIO.nombre,
     alternateName: t.heroPortal,
     url: SITIO.url,
+    logo: LOGO_SITIO,
     slogan: t.lema,
     description: t.descripcionSitio,
     foundingDate: SITIO.fundacion,

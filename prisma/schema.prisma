@@ -444,3 +444,26 @@ model Traduccion {
 
   @@id([clave, idioma])
 }
+
+/// Direcciones públicas ya avisadas a los buscadores por IndexNow, con la fecha de cambio
+/// que tenían al avisar. Al comparar con lo publicado ahora se sabe qué es nuevo, qué
+/// cambió y qué se quitó, sin avisar dos veces lo mismo. Ver services/buscadores.ts.
+model UrlAvisada {
+  ruta        String   @id
+  actualizado DateTime
+  avisadoEn   DateTime @default(now())
+}
+
+/// Registro de cada envío a IndexNow (se ve en Configuración > Buscadores).
+model AvisoBuscador {
+  id        String   @id @default(cuid())
+  ok        Boolean
+  /// Código HTTP de IndexNow (200/202 = recibido). Null si no hubo respuesta.
+  codigo    Int?
+  cantidad  Int
+  /// Direcciones enviadas (las primeras) o el error.
+  detalle   String   @db.Text
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

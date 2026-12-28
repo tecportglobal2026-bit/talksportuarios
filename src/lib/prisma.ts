@@ -1,6 +1,7 @@
 import "server-only";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client";
+import { avisarCambioPublico } from "@/lib/aviso-buscadores";
 import { limpiarTextos } from "@/lib/texto";
 
 // En desarrollo Next.js recarga los módulos en cada cambio; guardamos el cliente
@@ -12,7 +13,7 @@ const globalParaPrisma = globalThis as unknown as {
   prismaTalks?: ClienteBD;
   prismaTalksRev?: string;
 };
-const PRISMA_REV = "pool-10-texto";
+const PRISMA_REV = "pool-11-indexnow";
 
 function crearCliente() {
   // En Vercel/serverless preferir el pooler; en local basta DATABASE_URL.
@@ -28,16 +29,33 @@ function crearCliente() {
   // Las "negritas" de LinkedIn (𝗧𝗮𝗹𝗸𝘀) se cambian por letras normales al guardar y al leer,
   // en todos los modelos: así lo ya publicado y lo que se publique después sale limpio
   // en la web, los metadatos, el JSON-LD y el sitemap. Ver lib/texto.ts.
+  // Además, guardar contenido público avisa a los buscadores (IndexNow, lib/aviso-buscadores.ts).
   return new PrismaClient({ adapter }).$extends({
     query: {
       $allModels: {
-        async $allOperations({ args, query }) {
-          return limpiarTextos(await query(limpiarTextos(args)));
+        async $allOperations({ model, operation, args, query }) {
+          const resultado = limpiarTextos(await query(limpiarTextos(args)));
+          if (MODELOS_PUBLICOS.has(model) && ESCRITURAS.has(operation)) avisarCambioPublico();
+          return resultado;
         },
       },
     },
   });
 }
+
+/** Modelos con páginas públicas: al escribir en ellos se avisa a los buscadores. */
+const MODELOS_PUBLICOS = new Set(["Noticia", "Articulo", "Talk", "Partner", "Evento"]);
+const ESCRITURAS = new Set([
+  "create",
+  "createMany",
+  "createManyAndReturn",
+  "update",
+  "updateMany",
+  "updateManyAndReturn",
+  "upsert",
+  "delete",
+  "deleteMany",
+]);
 
 type ClienteBD = ReturnType<typeof crearCliente>;
 

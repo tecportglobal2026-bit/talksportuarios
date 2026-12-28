@@ -146,10 +146,9 @@ export async function listarTalksAdmin(): Promise<TalkAdmin[]> {
 /** Suma una visita a un Talk publicado. Un slug desconocido o en borrador no cambia nada. */
 export async function registrarVisitaTalk(slug: string): Promise<void> {
   if (!slugValido(slug)) return;
-  await prisma.talk.updateMany({
-    where: { slug, estado: "PUBLICADO" },
-    data: { visitas: { increment: 1 } },
-  });
+  // SQL directo a propósito: con prisma.talk.updateMany, Prisma también cambia updatedAt
+  // y cada visita parecería una edición (dateModified, lastmod del sitemap, IndexNow).
+  await prisma.$executeRaw`UPDATE "Talk" SET "visitas" = "visitas" + 1 WHERE "slug" = ${slug} AND "estado" = 'PUBLICADO'`;
 }
 
 export async function obtenerTalkAdmin(id: string): Promise<TalkAdmin | null> {

@@ -8,6 +8,7 @@ import { ui } from "@/i18n/interfaz";
 import { obtenerContacto, obtenerMarca } from "@/services/configuracion";
 import { formatearFecha } from "@/lib/formato";
 import { idiomaDe, ruta, type ParamsIdiomaSlug } from "@/lib/idioma";
+import { migas } from "@/lib/jsonld";
 import { metas } from "@/lib/metas";
 import { SITIO } from "@/lib/sitio";
 import { enlaceConUtm } from "@/lib/utm";
@@ -79,7 +80,6 @@ export default async function AliadoPage({ params }: ParamsIdiomaSlug) {
     ...(aliado.web && { url: aliado.web }),
     ...(logo && { logo }),
     ...(descripcion && { description: descripcion }),
-    memberOf: { "@type": "Organization", name: SITIO.nombre, url: SITIO.url },
   };
 
   const cursos = cursosVista.map((curso) => ({
@@ -95,6 +95,13 @@ export default async function AliadoPage({ params }: ParamsIdiomaSlug) {
   return (
     <article className="mx-auto max-w-4xl px-4 py-10 sm:py-14">
       <JsonLd datos={{ "@context": "https://schema.org", "@graph": [organizacion, ...cursos] }} />
+      <JsonLd
+        datos={migas(idioma, [
+          { nombre: t.inicio, path: "/" },
+          { nombre: t.aliados, path: "/aliados" },
+          { nombre: aliado.nombre, path: `/aliados/${slugAliado}` },
+        ])}
+      />
 
       <nav aria-label={t.ruta} className="mb-8 text-sm">
         <Link href={ruta(idioma, "/aliados")} className="enlace">
